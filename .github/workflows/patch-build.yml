@@ -29,7 +29,29 @@ jobs:
         uses: ./.github/actions/setup-build
 
       - name: 构建 Debug APK
-        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug 2>&1 | tee /tmp/build-ci.log
+
+      - name: 失败时推送构建日志到 apk 分支
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp
+          rm -rf logrepo
+          mkdir logrepo && cd logrepo
+          git init -q
+          git config user.name "Nexo Patch CI"
+          git config user.email "agent@local"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch origin apk --depth=1 2>/dev/null || true
+          if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then git checkout -B apk FETCH_HEAD; else git checkout --orphan apk; fi
+          mkdir -p logs
+          tail -c 200000 /tmp/build-ci.log > logs/build-last.log || true
+          git add logs
+          git commit -m "build log ${{ github.run_id }}" || echo nothing
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:apk
 
       - name: 记录产物指纹
         id: apk
