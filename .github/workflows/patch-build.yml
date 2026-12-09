@@ -1,0 +1,71 @@
+name: Nexo Patch Build
+
+on:
+  push:
+    branches-ignore:
+      - apk
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debug APK (patched)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: 配置构建环境
+        uses: ./.github/actions/setup-build
+
+      - name: 构建 Debug APK
+        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
+
+      - name: 记录产物指纹
+        id: apk
+        run: |
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          sha=$(sha256sum -- "$apk" | awk '{print $1}')
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          cp "$apk" /tmp/nexo-patched-debug.apk
+          echo "APK sha256: $sha"
+
+      - name: 上传 Artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: nexo-patched-debug
+          path: /tmp/nexo-patched-debug.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 推送 APK 到 apk 分支（raw 免登录下载）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Nexo Patch CI"
+          git config user.email "agent@local"
+          git fetch origin apk --depth=1 2>/dev/null || true
+          if git rev-parse --verify origin/apk >/dev/null 2>&1; then
+            git checkout -B apk origin/apk
+          else
+            git checkout --orphan apk
+            git rm -rf --cached . >/dev/null 2>&1 || true
+            git clean -fdx
+          fi
+          mkdir -p apks
+          cp /tmp/nexo-patched-debug.apk apks/Nexo-patched-debug.apk
+          git add apks/Nexo-patched-debug.apk
+          git commit -m "apk: Nexo-patched-debug ${{ steps.apk.outputs.sha }}"
+          git push origin apk
