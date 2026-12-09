@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conversation_message_summary">Summary</string>
+    <string name="conversation_message_host">Host</string>
+    <string name="conversation_message_system">System</string>
+    <string name="conversation_message_expand">Show full summary</string>
+    <string name="conversation_message_collapse">Collapse summary</string>
+    <string name="conversation_optimized_prompt_expand">Show sent optimized prompt</string>
+    <string name="conversation_optimized_prompt_collapse">Hide sent optimized prompt</string>
+</resources>

@@ -1,0 +1,164 @@
+.nexo-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(16px + var(--nexo-safe-top, 0px)) 16px calc(24px + var(--nexo-safe-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nexo-surface,
+.nexo-card {
+  background: var(--nexo-surface);
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+  border-radius: var(--nexo-radius);
+  box-shadow: var(--nexo-shadow);
+  padding: 16px 18px;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.nexo-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--nexo-text);
+  margin-bottom: 4px;
+}
+
+.nexo-muted {
+  font-size: 13px;
+  color: var(--nexo-muted);
+}
+
+.nexo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nexo-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nexo-input, .nexo-textarea, .nexo-select {
+  flex: 1;
+  width: 100%;
+  background: var(--nexo-surface-2);
+  color: var(--nexo-text);
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+  border-radius: var(--nexo-radius-sm, 12px);
+  padding: 11px 14px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.nexo-input:focus, .nexo-textarea:focus, .nexo-select:focus {
+  border-color: var(--nexo-accent, var(--nexo-primary));
+}
+
+.nexo-btn {
+  appearance: none;
+  border: none;
+  border-radius: var(--nexo-radius-sm, 12px);
+  background: var(--nexo-accent, var(--nexo-primary));
+  color: var(--nexo-primary-fg);
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease, opacity 150ms ease, background-color 150ms ease;
+}
+
+.nexo-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.nexo-btn.secondary {
+  background: var(--nexo-surface-2);
+  color: var(--nexo-text);
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+}
+
+.nexo-btn.danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--nexo-error);
+}
+
+.nexo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nexo-badge,
+.nexo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--nexo-surface-2);
+  color: var(--nexo-muted);
+}
+
+.nexo-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+}
+
+.nexo-list-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.nexo-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.nexo-stat {
+  background: var(--nexo-surface-2);
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+  border-radius: var(--nexo-radius-sm, 12px);
+  padding: 12px 14px;
+}
+
+.nexo-stat-label {
+  font-size: 11px;
+  color: var(--nexo-muted);
+}
+
+.nexo-stat-value {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.nexo-media-preview {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: var(--nexo-radius-sm, 12px);
+  border: var(--nexo-hairline, 0.5px) solid var(--nexo-border);
+  background: var(--nexo-surface-2);
+}
+
+.nexo-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--nexo-muted);
+  font-size: 13px;
+}

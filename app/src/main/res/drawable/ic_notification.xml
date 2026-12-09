@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="56.6"
+        android:pivotY="50.5"
+        android:scaleX="1.48"
+        android:scaleY="1.48"
+        android:translateX="-2.6"
+        android:translateY="3.5">
+        <!-- Left sculpted N stroke -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M34.2,71.8 C27.2,63.2 26.8,47.8 33.4,37.8 C38.8,29.6 49.4,28.8 55.6,37.2 L71.2,58.6 C73.6,61.8 71.2,66.6 67.2,67.8 C63.8,68.8 60.2,67.2 57.8,64.0 L43.4,44.4 C40.2,40.0 35.8,42.8 36.2,49.4 C36.5,55.2 38.6,62.4 40.4,69.6 C41.0,72.2 36.4,74.4 34.2,71.8 Z" />
+        <!-- Right translucent ribbon curve -->
+        <path
+            android:fillColor="#B8FFFFFF"
+            android:pathData="M42.8,33.2 C48.4,28.4 55.6,30.2 60.8,37.2 L72.4,52.8 C76.0,57.6 78.6,55.2 78.4,48.6 C78.2,42.8 75.8,36.2 73.8,30.2 C73.0,27.8 76.8,26.6 79.2,29.4 C85.8,37.2 86.4,52.2 79.8,62.8 C74.6,71.2 65.2,72.4 58.4,63.2 L44.6,44.6 C42.4,41.6 40.4,35.4 42.8,33.2 Z" />
+    </group>
+</vector>

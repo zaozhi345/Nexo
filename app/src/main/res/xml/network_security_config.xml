@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext for general WebView browsing (http:// links, Baidu redirects, LAN hosts).
+         Model/API/MCP/OAuth OkHttp clients enforce HTTPS independently via ModelHttpTransport. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

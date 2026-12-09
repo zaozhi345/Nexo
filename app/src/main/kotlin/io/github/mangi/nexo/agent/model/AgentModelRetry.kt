@@ -1,0 +1,59 @@
+package io.github.mangi.nexo.agent.model
+
+import io.github.mangi.nexo.agent.runtime.AgentEvent
+import io.github.mangi.nexo.agent.runtime.AgentRunController
+import io.github.mangi.nexo.data.model.ProviderAuthModes
+
+/** Maps application provider configuration, cancellation and run events to the model retry owner. */
+internal class AgentModelRetry(
+    private val waitBeforeRetry: suspend (AgentRunController, Long) -> Unit = { controller, delay ->
+        controller.awaitRetryDelaySuspend(delay)
+    },
+) {
+    data class Result(val round: Int, val response: ProviderResponse)
+
+    suspend fun complete(
+        initialRound: Int,
+        request: ProviderRequest,
+        provider: AgentProviderClient,
+        controller: AgentRunController,
+        onEvent: (AgentEvent) -> Unit,
+        onProviderEvent: (Int, ProviderEvent) -> Unit,
+        discardAttemptReasoning: () -> Unit,
+    ): Result {
+        val completion = ModelRequestRetry.complete(
+            initialRound = initialRound,
+            purpose = request.purpose,
+            useRelayEmptyCompletionHandling = { isRelayRequest(request, provider) },
+            throwIfCancelled = controller::throwIfCancelled,
+            waitBeforeRetry = { waitBeforeRetry(controller, it) },
+            onRoundStarted = { onEvent(AgentEvent.RoundStarted(it, request.messages.length())) },
+            onRetryScheduled = {
+                onEvent(AgentEvent.ModelRetryScheduled(it.round, it.retry, it.maxRetries, it.delayMs.toInt(), it.code))
+            },
+            onProviderEvent = onProviderEvent,
+            discardAttemptReasoning = discardAttemptReasoning,
+        ) { options, emit ->
+            val attemptRequest = if (options.adaptiveThinking || options.emptyCompletionReplay) {
+                request.copy(
+                    retryWithAnthropicAdaptiveThinking = request.retryWithAnthropicAdaptiveThinking || options.adaptiveThinking,
+                    isEmptyCompletionReplay = request.isEmptyCompletionReplay || options.emptyCompletionReplay,
+                )
+            } else request
+            provider.completeSuspend(attemptRequest, controller, emit)
+        }
+        return Result(completion.round, completion.response)
+    }
+
+    private fun isRelayRequest(request: ProviderRequest, provider: AgentProviderClient): Boolean {
+        val config = request.effectiveConfig
+        return RelayEmptyCompletion.appliesTo(
+            purpose = request.purpose,
+            usesApiKeyAuth = config.authMode == ProviderAuthModes.API_KEY,
+            model = config.model,
+            providerId = config.providerId,
+            baseUrl = config.baseUrl,
+            endpoint = provider.capabilities.endpoint,
+        )
+    }
+}
