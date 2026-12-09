@@ -54,18 +54,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cd /tmp
+          rm -rf apkrepo
+          mkdir apkrepo && cd apkrepo
+          git init -q
           git config user.name "Nexo Patch CI"
           git config user.email "agent@local"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           git fetch origin apk --depth=1 2>/dev/null || true
-          if git rev-parse --verify origin/apk >/dev/null 2>&1; then
-            git checkout -B apk origin/apk
+          if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
+            git checkout -B apk FETCH_HEAD
           else
             git checkout --orphan apk
-            git rm -rf --cached . >/dev/null 2>&1 || true
-            git clean -fdx
           fi
           mkdir -p apks
           cp /tmp/nexo-patched-debug.apk apks/Nexo-patched-debug.apk
           git add apks/Nexo-patched-debug.apk
-          git commit -m "apk: Nexo-patched-debug ${{ steps.apk.outputs.sha }}"
-          git push origin apk
+          git commit -m "apk: Nexo-patched-debug ${{ steps.apk.outputs.sha }}" || echo "nothing to commit"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:apk
