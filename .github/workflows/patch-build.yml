@@ -93,4 +93,4 @@ jobs:
           cp /tmp/nexo-patched-debug.apk apks/Nexo-patched-debug.apk
           git add apks/Nexo-patched-debug.apk
           git commit -m "apk: Nexo-patched-debug ${{ steps.apk.outputs.sha }}" || echo "nothing to commit"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:apk
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:apk 2>&1 | tee /tmp/push.log || { echo "::error::APK push failed: $(tail -6 /tmp/push.log | tr '\n' ' | ')"; exit 1; }
